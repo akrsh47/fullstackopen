@@ -52,12 +52,14 @@ const App = () => {
             setNewNumber("");
             showNotification(`Updated ${returnedPerson.name}'s number`);
           })
-          .catch(() => {
-            showNotification(
-              `Information of ${existingPerson.name} has already been removed from server`,
-              "error",
-            );
-            setPersons(persons.filter((p) => p.id !== existingPerson.id));
+          .catch((error) => {
+            const message =
+              error.response?.data?.error ||
+              `Information of ${existingPerson.name} has already been removed from server`;
+            showNotification(message, "error");
+            if (!error.response?.data?.error) {
+              setPersons(persons.filter((p) => p.id !== existingPerson.id));
+            }
           });
       }
       return;
@@ -68,12 +70,17 @@ const App = () => {
       number: newNumber,
     };
 
-    personService.create(personObject).then((returnedPerson) => {
-      setPersons(persons.concat(returnedPerson));
-      setNewName("");
-      setNewNumber("");
-      showNotification(`Added ${returnedPerson.name}`);
-    });
+    personService
+      .create(personObject)
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson));
+        setNewName("");
+        setNewNumber("");
+        showNotification(`Added ${returnedPerson.name}`);
+      })
+      .catch((error) => {
+        showNotification(error.response.data.error, "error");
+      });
   };
 
   const deletePerson = (id, name) => {
